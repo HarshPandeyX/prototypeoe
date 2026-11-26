@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Examination System</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>ONLINE EXAMINATION SYSTEM</h1>
+    <p>Test Your Knowledge • Evaluate Your Performance</p>
+
+    <!-- LOGIN SECTION -->
+    <div class="login-box" id="loginSection">
+
+        <h2>Student Login</h2>
+
+        <form id="loginForm">
+
+            <input type="text" id="username"
+                placeholder="Enter Your Name" required>
+
+            <input type="password" id="password"
+                placeholder="Enter Password" required>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+    </div>
+
+    <!-- STUDENT DASHBOARD -->
+    <div id="examSection" style="display:none;">
+
+        <h2>Student Dashboard</h2>
+
+        <h3 id="welcomeName">Welcome Student!</h3>
+
+        <p>Your Examination Portal</p>
+
+        <div class="exam-box">
+
+            <h2>Available Examination</h2>
+
+            <h3>Online Programming Examination</h3>
+
+            <p>10 Questions | 10 Minutes</p>
+
+            <button type="button" onclick="startExam()">
+                Start Exam
+            </button>
+
+        </div>
+
+        <div class="exam-box">
+
+            <h2>Quick Information</h2>
+
+            <p>Total Questions: 10</p>
+            <p>Exam Duration: 10 Minutes</p>
+            <p>Exam Mode: Multiple Choice Questions</p>
+
+        </div>
+
+        <button type="button" onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</div>
+
+<script src="/script.js"></script>
+
+</body>
+</html>

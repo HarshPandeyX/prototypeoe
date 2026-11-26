@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - Online Examination System</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#080d18;color:#fff;min-height:100vh}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 16px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 15px;background:#111c30;border:1px solid #263c60;border-radius:7px;color:white}
+label{color:#b9c8df;font-size:14px}
+.login{max-width:400px;margin:100px auto;background:#111a2b;padding:30px;border-radius:14px;border:1px solid #234675}
+.login h2{text-align:center;color:#39a5ff;margin-bottom:25px}
+.primary{background:#087fe5;color:white}
+.danger{background:#d93650;color:white}
+.secondary{background:#263a58;color:white}
+.layout{display:none;min-height:100vh}
+.sidebar{width:230px;background:#0d1728;padding:22px;position:fixed;top:0;bottom:0;border-right:1px solid #203757}
+.sidebar h2{color:#39a5ff;margin-bottom:30px}
+.sidebar button{display:block;width:100%;text-align:left;margin:8px 0;background:transparent;color:#d4e2f8}
+.sidebar button:hover,.sidebar button.active{background:#15345a;color:#48adff}
+.main{margin-left:230px;padding:28px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}
+.section{display:none}
+.section.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin:20px 0}
+.card{background:#111d31;border:1px solid #213b60;padding:22px;border-radius:12px}
+.card h3{color:#a8bad5;font-size:14px}
+.card p{font-size:30px;color:#40a8ff;margin-top:12px}
+.panel{background:#111a2b;border:1px solid #203757;border-radius:12px;padding:20px;margin-top:18px}
+.panel h3{margin-bottom:15px;color:#45aaff}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:12px;border-bottom:1px solid #263751;text-align:left;font-size:14px}
+th{color:#43aaff}
+.table-wrap{overflow-x:auto}
+.question{background:#14223a;border:1px solid #29466c;padding:15px;border-radius:9px;margin:12px 0}
+.question p{margin:8px 0;color:#d7e4f7}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#message{margin:10px 0;color:#55bdff}
+@media(max-width:700px){
+.sidebar{width:100%;position:relative;bottom:auto}
+.sidebar button{display:inline-block;width:auto}
+.main{margin-left:0;padding:15px}
+.login{margin:50px 15px}
+.form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginPage" class="login">
+<h2>ADMIN LOGIN</h2>
+<label>Username</label>
+<input id="username" value="admin" placeholder="Admin username">
+<label>Password</label>
+<input id="password" type="password" placeholder="Admin password">
+<button class="primary" style="width:100%" onclick="adminLogin()">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="adminLayout" class="layout">
+
+<aside class="sidebar">
+<h2>EXAM ADMIN</h2>
+<button class="active" onclick="showSection('dashboard',this)">Dashboard</button>
+<button onclick="showSection('students',this);loadStudents()">Students</button>
+<button onclick="showSection('exams',this);loadExams()">Examinations</button>
+<button onclick="showSection('questions',this);loadQuestions()">Question Bank</button>
+<button onclick="showSection('results',this);loadResults()">Results</button>
+<button onclick="adminLogout()">Logout</button>
+</aside>
+
+<main class="main">
+<div class="top">
+<h2 id="pageTitle">Dashboard</h2>
+<span style="color:#48aaff">Administrator</span>
+</div>
+
+<section id="dashboard" class="section active">
+<h2>Welcome to Admin Dashboard</h2>
+<div class="cards">
+<div class="card"><h3>Total Students</h3><p id="totalStudents">0</p></div>
+<div class="card"><h3>Total Exams</h3><p id="totalExams">0</p></div>
+<div class="card"><h3>Total Questions</h3><p id="totalQuestions">0</p></div>
+<div class="card"><h3>Total Results</h3><p id="totalResults">0</p></div>
+</div>
+</section>
+
+<section id="students" class="section">
+<div class="panel">
+<h3>Registered Students</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Email</th></tr></thead>
+<tbody id="studentsBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="exams" class="section">
+<div class="panel">
+<h3>Examination List</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Exam Name</th><th>Duration</th><th>Questions</th></tr></thead>
+<tbody id="examsBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="questions" class="section">
+
+<div class="panel">
+<h3 id="formTitle">Add New Question</h3>
+<form id="questionForm" onsubmit="saveQuestion(event)">
+<input type="hidden" id="questionId">
+
+<label>Select Exam</label>
+<select id="examId" required>
+<option value="1">Online Programming Examination</option>
+</select>
+
+<label>Question</label>
+<textarea id="questionText" rows="3" required placeholder="Enter question"></textarea>
+
+<div class="form-grid">
+<div><label>Option A</label><input id="optionA" required></div>
+<div><label>Option B</label><input id="optionB" required></div>
+<div><label>Option C</label><input id="optionC" required></div>
+<div><label>Option D</label><input id="optionD" required></div>
+</div>
+
+<label>Correct Answer</label>
+<select id="correctAnswer" required>
+<option value="">Select correct answer</option>
+<option value="a">Option A</option>
+<option value="b">Option B</option>
+<option value="c">Option C</option>
+<option value="d">Option D</option>
+</select>
+
+<button class="primary" type="submit" id="saveButton">Save Question</button>
+<button class="secondary" type="button" onclick="resetQuestionForm()">Clear</button>
+<p id="questionMessage"></p>
+</form>
+</div>
+
+<div class="panel">
+<h3>Question Bank</h3>
+<div id="questionsList">Loading questions...</div>
+</div>
+
+</section>
+
+<section id="results" class="section">
+<div class="panel">
+<h3>Student Examination Results</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Student</th><th>Exam</th><th>Total</th><th>Correct</th><th>Score</th><th>Percentage</th></tr>
+</thead>
+<tbody id="resultsBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+let adminToken = sessionStorage.getItem("adminToken") || "";
+
+async function api(url,options={}){
+    options.headers = {
+        ...(options.headers || {}),
+        "Authorization":"Bearer "+adminToken,
+        "Content-Type":"application/json"
+    };
+    const response = await fetch(url,options);
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.message || "Request failed");
+    return data;
+}
+
+async function adminLogin(){
+    const username=document.getElementById("username").value;
+    const password=document.getElementById("password").value;
+    const message=document.getElementById("loginMessage");
+
+    try{
+        const response=await fetch("/admin/login",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({username,password})
+        });
+        const data=await response.json();
+        if(!response.ok) throw new Error(data.message || "Login failed");
+
+        adminToken=data.token;
+        sessionStorage.setItem("adminToken",adminToken);
+        openAdmin();
+    }catch(error){
+        message.textContent=error.message;
+    }
+}
+
+function openAdmin(){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("adminLayout").style.display="block";
+    loadOverview();
+}
+
+function adminLogout(){
+    sessionStorage.removeItem("adminToken");
+    adminToken="";
+    document.getElementById("adminLayout").style.display="none";
+    document.getElementById("loginPage").style.display="block";
+}
+
+function showSection(id,button){
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelectorAll(".sidebar button").forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById("pageTitle").textContent=button.textContent;
+}
+
+async function loadOverview(){
+    try{
+        const d=await api("/api/admin/overview");
+        document.getElementById("totalStudents").textContent=d.students ?? d.totalStudents ?? 0;
+        document.getElementById("totalExams").textContent=d.exams ?? d.totalExams ?? 0;
+        document.getElementById("totalQuestions").textContent=d.questions ?? d.totalQuestions ?? 0;
+        document.getElementById("totalResults").textContent=d.results ?? d.totalResults ?? 0;
+    }catch(e){console.log(e.message)}
+}
+
+async function loadStudents(){
+    try{
+        const d=await api("/api/admin/students");
+        const rows=Array.isArray(d)?d:(d.students||[]);
+        document.getElementById("studentsBody").innerHTML=rows.map(s=>
+        `<tr><td>${s.id}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.email)}</td></tr>`
+        ).join("") || "<tr><td colspan='3'>No students found</td></tr>";
+    }catch(e){alert(e.message)}
+}
+
+async function loadExams(){
+    try{
+        const d=await api("/api/admin/exams");
+        const rows=Array.isArray(d)?d:(d.exams||[]);
+        document.getElementById("examsBody").innerHTML=rows.map(x=>
+        `<tr><td>${x.id}</td><td>${escapeHTML(x.exam_name)}</td><td>${x.duration} min</td><td>${x.total_questions}</td></tr>`
+        ).join("") || "<tr><td colspan='4'>No exams found</td></tr>";
+    }catch(e){alert(e.message)}
+}
+
+async function loadQuestions(){
+    const list=document.getElementById("questionsList");
+    list.textContent="Loading questions...";
+    try{
+        const d=await api("/api/admin/questions");
+        const rows=Array.isArray(d)?d:(d.questions||[]);
+        list.innerHTML=rows.map((q,index)=>`
+        <div class="question">
+            <strong>Q${index+1}. ${escapeHTML(q.question_text)}</strong>
+            <p>A. ${escapeHTML(q.option_a)}</p>
+            <p>B. ${escapeHTML(q.option_b)}</p>
+            <p>C. ${escapeHTML(q.option_c)}</p>
+            <p>D. ${escapeHTML(q.option_d)}</p>
+            <p style="color:#55b6ff">Correct Answer: ${escapeHTML(q.correct_answer)}</p>
+            <div class="actions">
+                <button class="secondary" onclick='editQuestion(${JSON.stringify(q).replace(/</g,"\\u003c")})'>Edit</button>
+                <button class="danger" onclick="deleteQuestion(${Number(q.id)})">Delete</button>
+            </div>
+        </div>`).join("") || "<p>No questions found.</p>";
+        loadOverview();
+    }catch(e){
+        list.textContent=e.message;
+    }
+}
+
+async function saveQuestion(event){
+    event.preventDefault();
+    const id=document.getElementById("questionId").value;
+    const question={
+        exam_id:Number(document.getElementById("examId").value),
+        question_text:document.getElementById("questionText").value,
+        option_a:document.getElementById("optionA").value,
+        option_b:document.getElementById("optionB").value,
+        option_c:document.getElementById("optionC").value,
+        option_d:document.getElementById("optionD").value,
+        correct_answer:document.getElementById("correctAnswer").value
+    };
+
+    try{
+        await api(id?"/api/admin/questions/"+id:"/api/admin/questions",{
+            method:id?"PUT":"POST",
+            body:JSON.stringify(question)
+        });
+        document.getElementById("questionMessage").textContent="Question saved successfully!";
+        resetQuestionForm();
+        await loadQuestions();
+    }catch(e){
+        document.getElementById("questionMessage").textContent=e.message;
+    }
+}
+
+function editQuestion(q){
+    document.getElementById("questionId").value=q.id;
+    document.getElementById("examId").value=q.exam_id;
+    document.getElementById("questionText").value=q.question_text;
+    document.getElementById("optionA").value=q.option_a;
+    document.getElementById("optionB").value=q.option_b;
+    document.getElementById("optionC").value=q.option_c;
+    document.getElementById("optionD").value=q.option_d;
+    document.getElementById("correctAnswer").value=String(q.correct_answer).toLowerCase();
+    document.getElementById("formTitle").textContent="Edit Question";
+    document.getElementById("saveButton").textContent="Update Question";
+    document.getElementById("questionForm").scrollIntoView({behavior:"smooth"});
+}
+
+function resetQuestionForm(){
+    document.getElementById("questionForm").reset();
+    document.getElementById("questionId").value="";
+    document.getElementById("formTitle").textContent="Add New Question";
+    document.getElementById("saveButton").textContent="Save Question";
+}
+
+async function deleteQuestion(id){
+    if(!confirm("Are you sure you want to delete this question?"))return;
+    try{
+        await api("/api/admin/questions/"+id,{method:"DELETE"});
+        alert("Question deleted successfully");
+        loadQuestions();
+    }catch(e){alert(e.message)}
+}
+
+async function loadResults(){
+    try{
+        const d=await api("/api/admin/results");
+        const rows=Array.isArray(d)?d:(d.results||[]);
+        document.getElementById("resultsBody").innerHTML=rows.map(r=>`
+        <tr>
+        <td>${escapeHTML(r.student_name||r.name||"")}</td>
+        <td>${escapeHTML(r.exam_name||"")}</td>
+        <td>${r.total_questions}</td>
+        <td>${r.correct_answers}</td>
+        <td>${r.score}</td>
+        <td>${r.percentage}%</td>
+        </tr>`).join("") || "<tr><td colspan='6'>No results found</td></tr>";
+    }catch(e){alert(e.message)}
+}
+
+function escapeHTML(value){
+    return String(value??"").replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+}
+
+if(adminToken){
+    openAdmin();
+}
+</script>
+</body>
+</html>

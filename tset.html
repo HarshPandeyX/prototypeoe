@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registration Test</title>
+</head>
+<body>
+
+    <h2>Student Registration Test</h2>
+
+    <input type="text" id="name" placeholder="Enter Name"><br><br>
+
+    <input type="email" id="email" placeholder="Enter Email"><br><br>
+
+    <input type="password" id="password" placeholder="Enter Password"><br><br>
+
+    <button onclick="registerStudent()">Register</button>
+
+    <p id="message"></p>
+
+    <script>
+        async function registerStudent() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const response = await fetch('http://localhost:3000/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, email, password })
+            });
+
+            const data = await response.json();
+
+            document.getElementById('message').innerText = data.message;
+        }
+    </script>
+
+</body>
+</html>

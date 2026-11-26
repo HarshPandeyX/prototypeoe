@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Online Examination</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+body { background:#080b14; color:white; }
+.exam-container {
+    width:92%; max-width:950px; margin:30px auto;
+    background:#111827; padding:25px;
+    border:1px solid #263c61; border-radius:16px;
+}
+.exam-header {
+    display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:15px;
+}
+#timer {
+    color:#35a7ff; background:#080f20;
+    padding:12px 18px; border-radius:10px;
+}
+.progress {
+    height:8px; background:#263c61;
+    border-radius:10px; margin:20px 0;
+}
+#progressBar {
+    height:100%; width:0%; background:#1264f5;
+    border-radius:10px; transition:.3s;
+}
+.question-box {
+    background:#151c2c; padding:25px;
+    margin:20px 0; border:1px solid #263c61;
+    border-radius:12px;
+}
+.question-box h3 { color:#35a7ff; margin-bottom:20px; }
+.option {
+    display:flex; align-items:center; gap:12px;
+    padding:12px; margin:10px 0;
+    background:#080f20; border:1px solid #263c61;
+    border-radius:8px; cursor:pointer;
+}
+.option input { width:auto; margin:0; }
+.option:has(input:checked) { border-color:#35a7ff; }
+#navigation {
+    display:flex; flex-wrap:wrap; gap:9px;
+    margin:20px 0;
+}
+.nav-number {
+    background:#151c2c; border:1px solid #263c61;
+    padding:10px 15px;
+}
+.nav-number.answered { background:#1264f5; }
+.nav-number.active { outline:2px solid #35a7ff; }
+.controls {
+    display:flex; justify-content:space-between;
+    flex-wrap:wrap; gap:10px;
+}
+button { margin:5px; }
+#resultSection {
+    display:none; text-align:center;
+    padding:35px 15px;
+}
+#resultSection h2 { color:#35a7ff; }
+#resultSection h1 { font-size:45px; }
+.question-card { display:none; }
+.question-card.active { display:block; }
+@media(max-width:600px) {
+    .exam-container { padding:15px; }
+    .exam-header { align-items:flex-start; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="exam-container" id="examContainer">
+
+    <div class="exam-header">
+        <div>
+            <h1>ONLINE EXAMINATION</h1>
+            <p>Premium Examination Portal</p>
+        </div>
+        <h2 id="timer">10:00</h2>
+    </div>
+
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <p id="questionCount">Question 0 of 10</p>
+
+    <button type="button" id="startBtn">Start Examination</button>
+
+    <div id="examArea" style="display:none;">
+
+        <div id="navigation"></div>
+
+        <form id="examForm">
+
+            <div class="question-card question-box active">
+                <h3>Q1. What does HTML stand for?</h3>
+                <label class="option"><input type="radio" name="q1" value="a"> Hyper Text Markup Language</label>
+                <label class="option"><input type="radio" name="q1" value="b"> High Text Machine Language</label>
+                <label class="option"><input type="radio" name="q1" value="c"> Hyper Transfer Language</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q2. Which language is used for styling web pages?</h3>
+                <label class="option"><input type="radio" name="q2" value="a"> Java</label>
+                <label class="option"><input type="radio" name="q2" value="b"> CSS</label>
+                <label class="option"><input type="radio" name="q2" value="c"> Python</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q3. Which language adds interactivity to websites?</h3>
+                <label class="option"><input type="radio" name="q3" value="a"> HTML</label>
+                <label class="option"><input type="radio" name="q3" value="b"> CSS</label>
+                <label class="option"><input type="radio" name="q3" value="c"> JavaScript</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q4. Which tag is used for the largest heading?</h3>
+                <label class="option"><input type="radio" name="q4" value="a"> h1</label>
+                <label class="option"><input type="radio" name="q4" value="b"> h6</label>
+                <label class="option"><input type="radio" name="q4" value="c"> head</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q5. Which symbol is used for an ID selector in CSS?</h3>
+                <label class="option"><input type="radio" name="q5" value="a"> .</label>
+                <label class="option"><input type="radio" name="q5" value="b"> #</label>
+                <label class="option"><input type="radio" name="q5" value="c"> *</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q6. Which tag creates a hyperlink?</h3>
+                <label class="option"><input type="radio" name="q6" value="a"> img</label>
+                <label class="option"><input type="radio" name="q6" value="b"> p</label>
+                <label class="option"><input type="radio" name="q6" value="c"> a</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q7. Which HTML tag inserts an image?</h3>
+                <label class="option"><input type="radio" name="q7" value="a"> img</label>
+                <label class="option"><input type="radio" name="q7" value="b"> table</label>
+                <label class="option"><input type="radio" name="q7" value="c"> div</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q8. Which keyword declares a variable in JavaScript?</h3>
+                <label class="option"><input type="radio" name="q8" value="a"> style</label>
+                <label class="option"><input type="radio" name="q8" value="b"> let</label>
+                <label class="option"><input type="radio" name="q8" value="c"> html</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q9. Which CSS property changes text color?</h3>
+                <label class="option"><input type="radio" name="q9" value="a"> background</label>
+                <label class="option"><input type="radio" name="q9" value="b"> font-size</label>
+                <label class="option"><input type="radio" name="q9" value="c"> color</label>
+            </div>
+
+            <div class="question-card question-box">
+                <h3>Q10. Which tag creates a paragraph?</h3>
+                <label class="option"><input type="radio" name="q10" value="a"> p</label>
+                <label class="option"><input type="radio" name="q10" value="b"> h1</label>
+                <label class="option"><input type="radio" name="q10" value="c"> br</label>
+            </div>
+
+        </form>
+
+        <div class="controls">
+            <button type="button" id="previousBtn">Previous</button>
+            <button type="button" id="nextBtn">Next</button>
+            <button type="button" id="submitBtn">Submit Exam</button>
+        </div>
+
+    </div>
+
+    <div id="resultSection">
+        <h1>EXAM COMPLETED</h1>
+        <h2>Your Performance</h2>
+        <h1 id="finalScore"></h1>
+        <h2 id="percentage"></h2>
+        <h3 id="status"></h3>
+        <p id="answerSummary"></p>
+        <button type="button" onclick="location.href='index.html'">
+            Back to Dashboard
+        </button>
+    </div>
+
+</div>
+
+<script src="exam.js"></script>
+</body>
+</html>
